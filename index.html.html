@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Swing Trading AR</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f4f0;--surface:#ffffff;--surface2:#f1efe8;--surface3:#e8e6df;
+  --border:rgba(0,0,0,0.10);--border2:rgba(0,0,0,0.18);
+  --text:#1a1a18;--text2:#5f5e5a;--text3:#888780;
+  --teal:#1D9E75;--teal-bg:#E1F5EE;--teal-t:#085041;
+  --purple:#534AB7;--purple-bg:#EEEDFE;--purple-t:#3C3489;
+  --amber:#BA7517;--amber-bg:#FAEEDA;--amber-t:#633806;
+  --blue:#185FA5;--blue-bg:#E6F1FB;--blue-t:#0C447C;
+  --red:#A32D2D;--red-bg:#FCEBEB;--red-t:#791F1F;
+  --green:#3B6D11;--green-bg:#EAF3DE;--green-t:#27500A;
+  --coral:#993C1D;--coral-bg:#FAECE7;--coral-t:#712B13;
+  --r:10px;--rs:6px;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;min-height:100vh}
+.app{max-width:1020px;margin:0 auto;padding:20px 16px 70px}
+.header{display:flex;align-items:center;gap:12px;margin-bottom:5px}
+.logo{width:36px;height:36px;background:var(--text);border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:14px;flex-shrink:0}
+h1{font-size:20px;font-weight:500}
+.subtitle{font-size:12px;color:var(--text3);margin-bottom:20px;padding-left:48px}
+
+.tabs{display:flex;gap:0;margin-bottom:20px;border-bottom:1px solid var(--border2);overflow-x:auto}
+.tab{padding:9px 15px;font-size:13px;font-weight:500;color:var(--text2);cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;transition:color .15s}
+.tab.active{color:var(--text);border-bottom-color:var(--text)}
+.tab:hover:not(.active){color:var(--text)}
+
+.panel{display:none}.panel.active{display:block}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:14px}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+
+.card{background:var(--surface);border:0.5px solid var(--border2);border-radius:var(--r);padding:15px 18px}
+.card-title{font-size:11px;font-weight:500;color:var(--text3);margin-bottom:11px;text-transform:uppercase;letter-spacing:.05em}
+.metric{background:var(--surface2);border-radius:var(--rs);padding:11px 13px}
+.metric-label{font-size:11px;color:var(--text3);margin-bottom:2px}
+.metric-value{font-size:20px;font-weight:500}
+
+label{display:block;font-size:12px;color:var(--text2);margin-bottom:3px;margin-top:9px}
+label:first-child{margin-top:0}
+input[type=text],input[type=number],select{width:100%;padding:7px 10px;border:0.5px solid var(--border2);border-radius:var(--rs);font-size:13px;background:var(--surface);color:var(--text);outline:none;transition:border-color .15s;font-family:inherit}
+input:focus,select:focus{border-color:var(--purple)}
+
+button.primary{margin-top:12px;width:100%;padding:9px;background:var(--text);color:#fff;border:none;border-radius:var(--rs);font-size:13px;font-weight:500;cursor:pointer;transition:opacity .15s}
+button.primary:hover{opacity:.83}
+button.secondary{padding:5px 11px;background:none;border:0.5px solid var(--border2);border-radius:var(--rs);font-size:12px;color:var(--text2);cursor:pointer;transition:background .15s}
+button.secondary:hover{background:var(--surface2)}
+button.danger{color:var(--red);border-color:var(--red-bg)}
+button.danger:hover{background:var(--red-bg)}
+button.icon-btn{padding:4px 8px;background:none;border:none;cursor:pointer;font-size:13px;color:var(--text3);border-radius:var(--rs)}
+button.icon-btn:hover{background:var(--surface2);color:var(--text)}
+
+.result-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:0.5px solid var(--border)}
+.result-row:last-child{border-bottom:none}
+.rl{font-size:13px;color:var(--text2)}
+.rv{font-size:14px;font-weight:500}
+.pos{color:var(--green)}.neg{color:var(--red)}.neu{color:var(--text)}
+
+.badge{display:inline-block;font-size:11px;font-weight:500;padding:2px 7px;border-radius:20px}
+.b-teal{background:var(--teal-bg);color:var(--teal-t)}
+.b-amber{background:var(--amber-bg);color:var(--amber-t)}
+.b-red{background:var(--red-bg);color:var(--red-t)}
+.b-green{background:var(--green-bg);color:var(--green-t)}
+.b-blue{background:var(--blue-bg);color:var(--blue-t)}
+.b-purple{background:var(--purple-bg);color:var(--purple-t)}
+.b-coral{background:var(--coral-bg);color:var(--coral-t)}
+
+table{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
+th{text-align:left;font-size:10px;font-weight:500;color:var(--text3);padding:6px 7px;border-bottom:0.5px solid var(--border2);text-transform:uppercase;letter-spacing:.04em}
+td{padding:8px 7px;border-bottom:0.5px solid var(--border);color:var(--text);vertical-align:middle;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--surface2)}
+
+.sep{height:1px;background:var(--border);margin:14px 0}
+.row{display:flex;gap:10px;align-items:flex-end}
+.row>div{flex:1}
+.empty{text-align:center;padding:28px;color:var(--text3);font-size:13px}
+.hint{font-size:11px;color:var(--text3);margin-top:6px}
+
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--text);color:#fff;padding:9px 18px;border-radius:var(--r);font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:999;white-space:nowrap}
+.toast.show{opacity:1}
+
+.sum-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.sum-pill{background:var(--surface);border:0.5px solid var(--border2);border-radius:var(--rs);padding:8px 12px}
+.sum-pill span{color:var(--text2);display:block;font-size:11px}
+.sum-pill strong{font-size:15px;font-weight:500}
+
+.broker-card{background:var(--surface);border:0.5px solid var(--border2);border-radius:var(--r);padding:13px 16px;margin-bottom:10px}
+.broker-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:6px}
+.broker-name{font-weight:500;font-size:14px}
+.fee-row{display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-bottom:0.5px solid var(--border)}
+.fee-row:last-child{border-bottom:none}
+.fee-label{color:var(--text2)}
+.fee-val{font-weight:500}
+
+.stocks-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:7px;max-height:360px;overflow-y:auto;padding-right:4px}
+.sim-stock{display:flex;align-items:center;gap:8px;padding:9px 11px;border:0.5px solid var(--border);border-radius:var(--rs);cursor:pointer;transition:background .12s;background:var(--surface)}
+.sim-stock:hover{background:var(--teal-bg);border-color:var(--teal)}
+.sim-stock.selected{background:var(--teal-bg);border-color:var(--teal)}
+.sim-ticker{font-weight:500;font-size:13px;min-width:52px}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--teal);display:inline-block;margin-right:3px}
+.offline-dot{width:6px;height:6px;border-radius:50%;background:var(--text3);display:inline-block;margin-right:3px}
+
+.compare-table{width:100%;border-collapse:collapse;font-size:13px;table-layout:auto}
+.compare-table th{background:var(--surface2);padding:8px 12px;text-align:left;font-size:11px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;border-bottom:0.5px solid var(--border2)}
+.compare-table td{padding:9px 12px;border-bottom:0.5px solid var(--border)}
+.compare-table tr:last-child td{border-bottom:none}
+.compare-table tr:hover td{background:var(--surface2)}
+.best-val{color:var(--green);font-weight:500}
+.worst-val{color:var(--red)}
+
+.alert-item{display:flex;justify-content:space-between;align-items:center;padding:9px 13px;border:0.5px solid var(--border);border-radius:var(--rs);margin-bottom:7px;background:var(--surface)}
+.alert-triggered{border-color:var(--teal);background:var(--teal-bg)}
+.alert-ticker{font-weight:500;font-size:13px}
+.alert-detail{font-size:11px;color:var(--text2)}
+
+.ssep{display:flex;align-items:center;gap:10px;margin:16px 0 12px}
+.ssep span{font-size:11px;color:var(--text3);white-space:nowrap;text-transform:uppercase;letter-spacing:.05em}
+.ssep::before,.ssep::after{content:'';flex:1;height:0.5px;background:var(--border2)}
+
+.status-bar{position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:0.5px solid var(--border2);padding:5px 16px;display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--text3);z-index:100}
+.status-dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:5px}
+.status-online{background:var(--teal)}
+.status-offline{background:var(--text3)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="logo">ST</div>
+    <div>
+      <h1>Swing Trading AR</h1>
+    </div>
+  </div>
+  <div class="subtitle">Calculadora · Brokers · Simulador BYMA · Historial · Alertas</div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="ST.tab('calc')">Calculadora</button>
+    <button class="tab" onclick="ST.tab('brokers')">Brokers</button>
+    <button class="tab" onclick="ST.tab('sim')">Simulador</button>
+    <button class="tab" onclick="ST.tab('nueva')">Nueva op.</button>
+    <button class="tab" onclick="ST.tab('historial')">Historial</button>
+    <button class="tab" onclick="ST.tab('alertas')">Alertas</button>
+  </div>
+
+  <!-- CALCULADORA -->
+  <div id="tab-calc" class="panel active">
+    <div class="grid2">
+      <div>
+        <div class="card">
+          <div class="card-title">Datos de la operación</div>
+          <label>Ticker</label>
+          <input type="text" id="c-ticker" placeholder="Ej: PAMP" oninput="ST.calc()">
+          <label>Precio de compra ($)</label>
+          <input type="number" id="c-compra" placeholder="2098" oninput="ST.calc()">
+          <label>Precio de venta ($)</label>
+          <input type="number" id="c-venta" placeholder="2290" oninput="ST.calc()">
+          <label>Cantidad de acciones</label>
+          <input type="number" id="c-cant" placeholder="22" oninput="ST.calc()">
+          <label>Impuesto / retención ($)</label>
+          <input type="number" id="c-imp" placeholder="347" oninput="ST.calc()">
+          <label>Broker</label>
+          <select id="c-broker" onchange="ST.calc()">
+            <option value="">Sin comisión</option>
+            <option value="iol">IOL InvertirOnline</option>
+            <option value="cocos">Cocos Capital</option>
+            <option value="balanz">Balanz</option>
+            <option value="bull">Bull Market Brokers</option>
+            <option value="rava">Rava Bursátil</option>
+            <option value="pp">Personal Portfolio</option>
+          </select>
+        </div>
+        <div class="card" style="margin-top:12px">
+          <div class="card-title">Cuántas acciones puedo comprar</div>
+          <div class="row">
+            <div><label>Mi presupuesto ($)</label><input type="number" id="c-presup" placeholder="50000" oninput="ST.calcQty()"></div>
+            <div><label>Precio por acción ($)</label><input type="number" id="c-pacc" placeholder="2290" oninput="ST.calcQty()"></div>
+          </div>
+          <div class="grid4" style="margin-top:12px">
+            <div class="metric"><div class="metric-label">Acciones</div><div class="metric-value" id="r-qty">—</div></div>
+            <div class="metric"><div class="metric-label">Capital usado</div><div class="metric-value" style="font-size:15px" id="r-usado">—</div></div>
+            <div class="metric"><div class="metric-label">Sobrante</div><div class="metric-value" style="font-size:15px" id="r-sob">—</div></div>
+            <div class="metric"><div class="metric-label">% usado</div><div class="metric-value" id="r-pp">—</div></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="card-title">Resultado</div>
+          <div class="result-row"><span class="rl">Ganancia bruta</span><span class="rv neu" id="r-bruta">—</span></div>
+          <div class="result-row"><span class="rl">% de ganancia</span><span class="rv neu" id="r-pct">—</span></div>
+          <div class="result-row"><span class="rl">Ganancia neta (menos imp.)</span><span class="rv neu" id="r-neta">—</span></div>
+          <div class="result-row"><span class="rl">Comisión broker estimada</span><span class="rv" id="r-com" style="color:var(--amber)">—</span></div>
+          <div class="result-row"><span class="rl">Ganancia real (menos todo)</span><span class="rv neu" id="r-real">—</span></div>
+          <div class="result-row"><span class="rl">Capital invertido</span><span class="rv neu" id="r-cap">—</span></div>
+          <div class="result-row"><span class="rl">ROI neto sobre capital</span><span class="rv neu" id="r-roi">—</span></div>
+          <div class="sep"></div>
+          <div class="card-title">Precio objetivo de venta</div>
+          <div class="row">
+            <div><label>% deseado de ganancia</label><input type="number" id="c-opct" placeholder="8" oninput="ST.calcObj()"></div>
+            <div>
+              <label>Precio para vender</label>
+              <div style="padding:7px 10px;border:0.5px solid var(--border);border-radius:var(--rs);font-size:14px;font-weight:500;color:var(--purple);background:var(--purple-bg);min-height:34px" id="r-obj">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BROKERS -->
+  <div id="tab-brokers" class="panel">
+    <div class="grid2" style="margin-bottom:16px">
+      <div class="card">
+        <div class="card-title">Comparar comisiones</div>
+        <label>Monto operado ($)</label>
+        <input type="number" id="b-monto" placeholder="50000" oninput="ST.comparar()">
+        <label>Tipo de operación</label>
+        <select id="b-tipo" onchange="ST.comparar()">
+          <option value="compra">Solo compra</option>
+          <option value="venta">Solo venta</option>
+          <option value="ambas">Compra + Venta (ida y vuelta completa)</option>
+        </select>
+        <p class="hint" style="margin-top:10px">Comisiones aproximadas. Verificá siempre el tarifario oficial de cada broker.</p>
+      </div>
+      <div id="compare-result" class="card">
+        <div class="card-title">Resultado comparativo</div>
+        <div class="empty">Ingresá un monto para comparar</div>
+      </div>
+    </div>
+    <div class="ssep"><span>Detalle de cada broker</span></div>
+    <div id="brokers-detail"></div>
+  </div>
+
+  <!-- SIMULADOR -->
+  <div id="tab-sim" class="panel">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap">
+      <div style="flex:1;min-width:200px">
+        <input id="sim-search" style="width:100%;padding:8px 12px;border:0.5px solid var(--border2);border-radius:var(--rs);font-size:13px;background:var(--surface);color:var(--text);outline:none" placeholder="Buscar por ticker, nombre o sector..." oninput="ST.filterStocks()">
+      </div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <input type="checkbox" id="sim-live" onchange="ST.toggleLive()" style="width:auto;cursor:pointer">
+        <label for="sim-live" style="margin:0;font-size:12px;cursor:pointer;color:var(--text2)">Precios en tiempo real (internet)</label>
+        <span id="live-status" style="font-size:11px;color:var(--text3)">● offline</span>
+      </div>
+      <button class="secondary" onclick="ST.refreshPrices()">Actualizar precios</button>
+    </div>
+    <div class="grid2">
+      <div>
+        <div class="card" style="padding:12px">
+          <div class="card-title" style="margin-bottom:8px">Panel Merval + BYMA <span id="stocks-count" class="badge b-blue" style="font-size:10px"></span></div>
+          <div class="stocks-grid" id="stocks-grid"></div>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="card-title">Simulador de operación</div>
+          <div id="sim-sel-info" style="display:none;margin-bottom:10px">
+            <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--teal-bg);border-radius:var(--rs)">
+              <span style="font-weight:500;font-size:14px" id="sim-sel-t">—</span>
+              <span style="font-size:12px;color:var(--teal-t);flex:1" id="sim-sel-n">—</span>
+              <span style="font-weight:500;color:var(--teal-t)" id="sim-sel-p">—</span>
+            </div>
+          </div>
+          <label>Precio de compra ($)</label>
+          <input type="number" id="sim-compra" placeholder="Seleccioná una acción arriba" oninput="ST.simCalc()">
+          <label>Precio objetivo de venta ($)</label>
+          <input type="number" id="sim-venta" placeholder="¿A cuánto querés vender?" oninput="ST.simCalc()">
+          <label>Capital a invertir ($)</label>
+          <input type="number" id="sim-cap" placeholder="50000" value="50000" oninput="ST.simCalc()">
+          <label>Broker</label>
+          <select id="sim-broker" onchange="ST.simCalc()">
+            <option value="">Sin comisión</option>
+            <option value="iol">IOL InvertirOnline</option>
+            <option value="cocos">Cocos Capital</option>
+            <option value="balanz">Balanz</option>
+            <option value="bull">Bull Market Brokers</option>
+            <option value="rava">Rava Bursátil</option>
+            <option value="pp">Personal Portfolio</option>
+          </select>
+          <div class="sep"></div>
+          <div class="result-row"><span class="rl">Acciones a comprar</span><span class="rv" id="sr-qty">—</span></div>
+          <div class="result-row"><span class="rl">Capital real usado</span><span class="rv" id="sr-capreal">—</span></div>
+          <div class="result-row"><span class="rl">Comisión compra (est.)</span><span class="rv" id="sr-com" style="color:var(--amber)">—</span></div>
+          <div class="result-row"><span class="rl">Ganancia bruta proyectada</span><span class="rv pos" id="sr-bruta">—</span></div>
+          <div class="result-row"><span class="rl">% de ganancia</span><span class="rv pos" id="sr-pct">—</span></div>
+          <div class="result-row"><span class="rl">Ganancia neta (menos com.)</span><span class="rv pos" id="sr-neta">—</span></div>
+          <div class="result-row"><span class="rl">Veredicto</span><span class="rv" id="sr-verdict">—</span></div>
+          <button class="primary" id="sim-reg-btn" style="display:none" onclick="ST.simToNueva()">Pasar a Registrar operación</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NUEVA -->
+  <div id="tab-nueva" class="panel">
+    <div class="card" style="max-width:460px">
+      <div class="card-title">Registrar operación real</div>
+      <label>Ticker</label><input type="text" id="n-ticker" placeholder="Ej: PAMP">
+      <label>Precio de compra ($)</label><input type="number" id="n-compra" placeholder="2098">
+      <label>Precio de venta ($)</label><input type="number" id="n-venta" placeholder="2290">
+      <label>Cantidad de acciones</label><input type="number" id="n-cant" placeholder="22">
+      <label>Broker</label>
+      <select id="n-broker">
+        <option value="">Sin especificar</option>
+        <option value="iol">IOL InvertirOnline</option>
+        <option value="cocos">Cocos Capital</option>
+        <option value="balanz">Balanz</option>
+        <option value="bull">Bull Market Brokers</option>
+        <option value="rava">Rava Bursátil</option>
+        <option value="pp">Personal Portfolio</option>
+      </select>
+      <label>Impuesto / retención real ($)</label><input type="number" id="n-imp" placeholder="347">
+      <label>Fecha</label><input type="text" id="n-fecha" placeholder="01/04/2026">
+      <label>Notas</label><input type="text" id="n-notas" placeholder="Ej: rebote en soporte">
+      <button class="primary" onclick="ST.guardarOp()">Guardar operación</button>
+    </div>
+  </div>
+
+  <!-- HISTORIAL -->
+  <div id="tab-historial" class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+      <div id="sum-hist" class="sum-row" style="margin:0"></div>
+      <button class="secondary" onclick="ST.exportCSV()">Exportar CSV</button>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:68px">Fecha</th>
+              <th style="width:52px">Ticker</th>
+              <th style="width:60px">Broker</th>
+              <th style="width:68px">Compra</th>
+              <th style="width:62px">Venta</th>
+              <th style="width:46px">Cant.</th>
+              <th style="width:78px">Gan. bruta</th>
+              <th style="width:50px">%</th>
+              <th style="width:78px">Gan. neta</th>
+              <th style="width:68px">Notas</th>
+              <th style="width:38px"></th>
+            </tr>
+          </thead>
+          <tbody id="hist-body">
+            <tr><td colspan="11" class="empty">Aún no hay operaciones registradas</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ALERTAS -->
+  <div id="tab-alertas" class="panel">
+    <div class="grid2">
+      <div>
+        <div class="card">
+          <div class="card-title">Nueva alerta de precio</div>
+          <label>Ticker</label><input type="text" id="a-ticker" placeholder="Ej: TGS">
+          <label>Precio de referencia actual ($)</label><input type="number" id="a-actual" placeholder="1800">
+          <label>Precio objetivo ($)</label><input type="number" id="a-obj" placeholder="1980">
+          <label>Tipo de alerta</label>
+          <select id="a-tipo">
+            <option value="sube">Avisar cuando SUBA a ese precio</option>
+            <option value="baja">Avisar cuando BAJE a ese precio</option>
+          </select>
+          <label>Nota (opcional)</label><input type="text" id="a-nota" placeholder="Ej: zona de resistencia clave">
+          <button class="primary" onclick="ST.guardarAlerta()">Agregar alerta</button>
+        </div>
+      </div>
+      <div>
+        <div class="card-title" style="font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--text3);margin-bottom:8px">Alertas activas</div>
+        <div id="alertas-list"><div class="empty">No hay alertas configuradas</div></div>
+        <div class="sep"></div>
+        <div class="card-title" style="font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--text3);margin-bottom:8px">Verificar precios del día</div>
+        <div id="verif-inputs"></div>
+        <button class="primary" style="margin-top:8px" onclick="ST.verificar()">Verificar todas las alertas</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="status-bar">
+  <span><span class="status-dot status-offline" id="conn-dot"></span><span id="conn-txt">Sin conexión — datos de referencia</span></span>
+  <span id="last-update" style="color:var(--text3)">v2.0 · Swing Trading AR</span>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const BROKERS={
+  iol:  {name:'IOL InvertirOnline', compra:0.0060,venta:0.0060,aran:0.0030,min:'Sin mínimo',nota:'IVA 21% sobre comisión'},
+  cocos:{name:'Cocos Capital',      compra:0.0050,venta:0.0050,aran:0.0030,min:'Sin mínimo',nota:'Sin costo de mantenimiento'},
+  balanz:{name:'Balanz',            compra:0.0060,venta:0.0060,aran:0.0030,min:'Sin mínimo',nota:'Cuenta gratuita'},
+  bull: {name:'Bull Market Brokers',compra:0.0070,venta:0.0070,aran:0.0030,min:'Sin mínimo',nota:'Plataforma web y mobile'},
+  rava: {name:'Rava Bursátil',      compra:0.0060,venta:0.0060,aran:0.0030,min:'Sin mínimo',nota:'App disponible'},
+  pp:   {name:'Personal Portfolio', compra:0.0040,venta:0.0040,aran:0.0030,min:'Sin mínimo',nota:'Sin mínimo de inversión'}
+};
+
+const BASE_STOCKS=[
+  {t:'ALUA',n:'Aluar Aluminio',p:850,s:'Materiales'},
+  {t:'BBAR',n:'BBVA Argentina',p:5200,s:'Bancos'},
+  {t:'BMA', n:'Banco Macro',p:8900,s:'Bancos'},
+  {t:'BYMA',n:'Bolsas y Mercados',p:3200,s:'Financiero'},
+  {t:'CEPU',n:'Central Puerto',p:3100,s:'Energía'},
+  {t:'COME',n:'Soc. Comercial del Plata',p:290,s:'Diversificado'},
+  {t:'CRES',n:'Cresud',p:4200,s:'Agro / Real Estate'},
+  {t:'CVH', n:'Cablevisión Holding',p:7550,s:'Telecom'},
+  {t:'DGCU2',n:'Distribuidora Gas Cuyana',p:870,s:'Utilities'},
+  {t:'EDN', n:'Edenor',p:2290,s:'Utilities'},
+  {t:'GGAL',n:'Gpo. Financiero Galicia',p:7800,s:'Bancos'},
+  {t:'HARG',n:'Holcim Argentina',p:1650,s:'Materiales'},
+  {t:'IRSA',n:'IRSA Inversiones',p:5100,s:'Real Estate'},
+  {t:'LOMA',n:'Loma Negra',p:2100,s:'Materiales'},
+  {t:'METR',n:'Metrogas',p:2050,s:'Utilities'},
+  {t:'MIRG',n:'Mirgor',p:18500,s:'Tecnología'},
+  {t:'MOLI',n:'Molinos Río de la Plata',p:3800,s:'Consumo'},
+  {t:'PAMP',n:'Pampa Energía',p:4800,s:'Energía'},
+  {t:'SUPV',n:'Supervielle',p:2600,s:'Bancos'},
+  {t:'TECO2',n:'Telecom Argentina',p:1650,s:'Telecom'},
+  {t:'TGNO4',n:'Transp. Gas del Norte',p:1100,s:'Energía'},
+  {t:'TGSU2',n:'TGS',p:2850,s:'Energía'},
+  {t:'TRAN',n:'Transener',p:2100,s:'Utilities'},
+  {t:'TXAR',n:'Ternium Argentina',p:1300,s:'Materiales'},
+  {t:'VIST',n:'Vista Energy',p:14200,s:'Oil & Gas'},
+  {t:'YPF', n:'YPF',p:51100,s:'Oil & Gas'},
+  {t:'AGRO',n:'Agrometal',p:1450,s:'Industria'},
+  {t:'BPAT',n:'Banco Patagonia',p:1900,s:'Bancos'},
+  {t:'CECO2',n:'Central Costanera',p:680,s:'Energía'},
+  {t:'GCLA',n:'Grupo Clarin',p:1100,s:'Medios'},
+  {t:'HAVA',n:'Havanna',p:2200,s:'Consumo'},
+  {t:'INVJ',n:'IRSA Propiedades',p:890,s:'Real Estate'},
+  {t:'MORI',n:'Morixe Hnos.',p:185,s:'Consumo'},
+  {t:'ROSE',n:'Rosario Puerto',p:1600,s:'Logística'},
+  {t:'VALO',n:'Grupo Supervielle',p:1200,s:'Bancos'},
+  {t:'CARC',n:'Carboclor',p:320,s:'Petroquímica'},
+  {t:'SEMI',n:'SIMPA',p:420,s:'Diversificado'},
+  {t:'MORI',n:'Morixe',p:185,s:'Consumo'},
+  {t:'CAPX',n:'Capex',p:2800,s:'Energía'},
+  {t:'GAMI',n:'Gamicom',p:150,s:'Tecnología'}
+];
+
+let stocks=[...BASE_STOCKS];
+let ops=JSON.parse(localStorage.getItem('st_ops')||'[]');
+let alerts=JSON.parse(localStorage.getItem('st_alerts')||'[]');
+let selStock=null;
+let isOnline=false;
+
+function fmt(n){return Number(n).toLocaleString('es-AR',{minimumFractionDigits:0,maximumFractionDigits:0})}
+function fmtD(n,d=2){return Number(n).toFixed(d)}
+function pesos(n){return '$'+fmt(n)}
+
+const ST={
+  tab(t){
+    const names=['calc','brokers','sim','nueva','historial','alertas'];
+    document.querySelectorAll('.tab').forEach((el,i)=>el.classList.toggle('active',names[i]===t));
+    document.querySelectorAll('.panel').forEach(el=>el.classList.remove('active'));
+    document.getElementById('tab-'+t).classList.add('active');
+    if(t==='historial')ST.renderHist();
+    if(t==='alertas')ST.renderAlertas();
+    if(t==='brokers')ST.renderBrokers();
+    if(t==='sim')ST.renderStocks();
+  },
+
+  calc(){
+    const c=parseFloat(document.getElementById('c-compra').value);
+    const v=parseFloat(document.getElementById('c-venta').value);
+    const q=parseFloat(document.getElementById('c-cant').value);
+    const imp=parseFloat(document.getElementById('c-imp').value)||0;
+    const bk=document.getElementById('c-broker').value;
+    if(!c||!v||!q)return;
+    const bruta=(v-c)*q;
+    const pct=(v/c-1)*100;
+    const neta=bruta-imp;
+    const cap=c*q;
+    let com=0;
+    if(bk&&BROKERS[bk])com=(cap+(v*q))*BROKERS[bk].compra;
+    const real=neta-com;
+    const roi=(real/cap)*100;
+    const setEl=(id,val,cls)=>{const el=document.getElementById(id);el.textContent=val;if(cls)el.className='rv '+cls};
+    setEl('r-bruta',pesos(bruta),bruta>=0?'pos':'neg');
+    setEl('r-pct',(pct>=0?'+':'')+fmtD(pct)+'%',pct>=0?'pos':'neg');
+    setEl('r-neta',pesos(neta),neta>=0?'pos':'neg');
+    document.getElementById('r-com').textContent=com>0?pesos(com)+' (~'+fmtD(BROKERS[bk].compra*100,2)+'% total)':'No seleccionado';
+    setEl('r-real',pesos(real),real>=0?'pos':'neg');
+    setEl('r-cap',pesos(cap),'neu');
+    setEl('r-roi',(roi>=0?'+':'')+fmtD(roi)+'%',roi>=0?'pos':'neg');
+    ST.calcObj();
+  },
+
+  calcObj(){
+    const c=parseFloat(document.getElementById('c-compra').value);
+    const p=parseFloat(document.getElementById('c-opct').value);
+    if(!c||!p)return;
+    document.getElementById('r-obj').textContent=pesos(c*(1+p/100));
+  },
+
+  calcQty(){
+    const presup=parseFloat(document.getElementById('c-presup').value);
+    const precio=parseFloat(document.getElementById('c-pacc').value);
+    if(!presup||!precio)return;
+    const qty=Math.floor(presup/precio);
+    const usado=qty*precio;
+    document.getElementById('r-qty').textContent=qty;
+    document.getElementById('r-usado').textContent=pesos(usado);
+    document.getElementById('r-sob').textContent=pesos(presup-usado);
+    document.getElementById('r-pp').textContent=fmtD(usado/presup*100)+'%';
+  },
+
+  comparar(){
+    const monto=parseFloat(document.getElementById('b-monto').value);
+    const tipo=document.getElementById('b-tipo').value;
+    if(!monto)return;
+    const res=Object.entries(BROKERS).map(([k,b])=>{
+      let com=tipo==='compra'?monto*b.compra:tipo==='venta'?monto*b.venta:monto*(b.compra+b.venta);
+      com+=monto*b.aran;
+      return{k,name:b.name,com};
+    }).sort((a,b)=>a.com-b.com);
+    const el=document.getElementById('compare-result');
+    el.innerHTML=`<div class="card-title">Comparativa para ${pesos(monto)}</div>
+    <div style="overflow-x:auto"><table class="compare-table">
+      <thead><tr><th>Broker</th><th>Comisión est.</th><th>vs más barato</th></tr></thead>
+      <tbody>${res.map((r,i)=>`<tr>
+        <td>${r.name}${i===0?' <span class="badge b-green">Mejor precio</span>':''}</td>
+        <td class="${i===0?'best-val':i===res.length-1?'worst-val':''}">${pesos(r.com)}</td>
+        <td style="color:var(--text3);font-size:12px">${i===0?'—':'+'+pesos(r.com-res[0].com)}</td>
+      </tr>`).join('')}</tbody>
+    </table></div>
+    <p class="hint" style="margin-top:8px">Incluye derechos de mercado BYMA (~0.30%). Valores estimados, verificar en cada broker.</p>`;
+  },
+
+  renderBrokers(){
+    document.getElementById('brokers-detail').innerHTML=Object.entries(BROKERS).map(([k,b])=>`
+      <div class="broker-card">
+        <div class="broker-header">
+          <span class="broker-name">${b.name}</span>
+          <span class="badge b-blue">${(b.compra*100).toFixed(2)}% compra · ${(b.venta*100).toFixed(2)}% venta</span>
+        </div>
+        <div class="fee-row"><span class="fee-label">Comisión de compra</span><span class="fee-val">${(b.compra*100).toFixed(3)}% del monto</span></div>
+        <div class="fee-row"><span class="fee-label">Comisión de venta</span><span class="fee-val">${(b.venta*100).toFixed(3)}% del monto</span></div>
+        <div class="fee-row"><span class="fee-label">Derechos mercado BYMA</span><span class="fee-val">${(b.aran*100).toFixed(3)}% del monto</span></div>
+        <div class="fee-row"><span class="fee-label">Mínimo de inversión</span><span class="fee-val">${b.min}</span></div>
+        <div class="fee-row"><span class="fee-label">Notas</span><span class="fee-val" style="font-weight:400;color:var(--text2)">${b.nota}</span></div>
+      </div>`).join('');
+  },
+
+  renderStocks(){
+    document.getElementById('stocks-count').textContent=stocks.length+' acciones';
+    ST.filterStocks();
+  },
+
+  filterStocks(){
+    const q=(document.getElementById('sim-search').value||'').toLowerCase();
+    const filtered=q?stocks.filter(s=>s.t.toLowerCase().includes(q)||s.n.toLowerCase().includes(q)||(s.s||'').toLowerCase().includes(q)):stocks;
+    const grid=document.getElementById('stocks-grid');
+    if(!filtered.length){grid.innerHTML='<div class="empty">Sin resultados</div>';return;}
+    grid.innerHTML=filtered.map(s=>{
+      const chg=s.chg||0;
+      const cls=chg>0?'pos':chg<0?'neg':'neu';
+      const isSel=selStock&&selStock.t===s.t;
+      const dot=s.live?'<span class="live-dot"></span>':'<span class="offline-dot"></span>';
+      return`<div class="sim-stock${isSel?' selected':''}" onclick="ST.selectStock('${s.t}')">
+        <div><div class="sim-ticker">${dot}${s.t}</div><div style="font-size:10px;color:var(--text3)">${s.s||''}</div></div>
+        <div style="flex:1;font-size:11px;color:var(--text2);padding:0 5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${s.n}</div>
+        <div style="text-align:right;flex-shrink:0">
+          <div style="font-size:13px;font-weight:500">${pesos(s.p)}</div>
+          <div style="font-size:10px" class="${cls}">${chg?((chg>0?'+':'')+fmtD(chg)+'%'):'—'}</div>
+        </div>
+      </div>`;
+    }).join('');
+  },
+
+  selectStock(t){
+    selStock=stocks.find(s=>s.t===t);
+    if(!selStock)return;
+    document.getElementById('sim-sel-info').style.display='block';
+    document.getElementById('sim-sel-t').textContent=selStock.t;
+    document.getElementById('sim-sel-n').textContent=selStock.n;
+    document.getElementById('sim-sel-p').textContent=pesos(selStock.p);
+    document.getElementById('sim-compra').value=selStock.p;
+    ST.simCalc();
+    ST.filterStocks();
+  },
+
+  toggleLive(){
+    const on=document.getElementById('sim-live').checked;
+    if(on) ST.fetchPrices();
+    else{
+      stocks=BASE_STOCKS.map(s=>({...s}));
+      document.getElementById('live-status').textContent='● offline';
+      document.getElementById('conn-dot').className='status-dot status-offline';
+      document.getElementById('conn-txt').textContent='Sin conexión — datos de referencia';
+      ST.filterStocks();
+    }
+  },
+
+  async fetchPrices(){
+    const statusEl=document.getElementById('live-status');
+    statusEl.textContent='● buscando...';
+    try{
+      // Intentar Yahoo Finance via proxy público
+      const tickers=BASE_STOCKS.map(s=>s.t+'.BA').join(',');
+      const url=`https://query1.finance.yahoo.com/v7/finance/quote?symbols=${tickers}&fields=regularMarketPrice,regularMarketChangePercent`;
+      const resp=await fetch(url,{signal:AbortSignal.timeout(5000)});
+      if(!resp.ok)throw new Error('no ok');
+      const data=await resp.json();
+      const quotes=data?.quoteResponse?.result||[];
+      if(quotes.length>0){
+        quotes.forEach(q=>{
+          const t=q.symbol.replace('.BA','');
+          const s=stocks.find(x=>x.t===t);
+          if(s){s.p=Math.round(q.regularMarketPrice||s.p);s.chg=parseFloat((q.regularMarketChangePercent||0).toFixed(2));s.live=true;}
+        });
+        isOnline=true;
+        statusEl.textContent='● en vivo';
+        statusEl.style.color='var(--teal)';
+        document.getElementById('conn-dot').className='status-dot status-online';
+        document.getElementById('conn-txt').textContent='Precios en tiempo real · Yahoo Finance';
+        document.getElementById('last-update').textContent='Actualizado: '+new Date().toLocaleTimeString('es-AR');
+        ST.toast('Precios actualizados');
+      } else throw new Error('sin datos');
+    } catch(e){
+      statusEl.textContent='● sin acceso';
+      statusEl.style.color='var(--red)';
+      document.getElementById('sim-live').checked=false;
+      ST.toast('No se pudo conectar — usando precios de referencia');
+    }
+    ST.filterStocks();
+  },
+
+  refreshPrices(){
+    if(document.getElementById('sim-live').checked) ST.fetchPrices();
+    else ST.toast('Activá "Precios en tiempo real" primero');
+  },
+
+  simCalc(){
+    const c=parseFloat(document.getElementById('sim-compra').value);
+    const v=parseFloat(document.getElementById('sim-venta').value);
+    const cap=parseFloat(document.getElementById('sim-cap').value)||50000;
+    const bk=document.getElementById('sim-broker').value;
+    if(!c)return;
+    const qty=Math.floor(cap/c);
+    const capReal=qty*c;
+    let com=0;
+    if(bk&&BROKERS[bk])com=capReal*BROKERS[bk].compra;
+    document.getElementById('sr-qty').textContent=qty+' acciones';
+    document.getElementById('sr-capreal').textContent=pesos(capReal);
+    document.getElementById('sr-com').textContent=com>0?pesos(com):'—';
+    if(v){
+      const bruta=(v-c)*qty;
+      const pct=(v/c-1)*100;
+      const neta=bruta-com;
+      const cls=bruta>=0?'pos':'neg';
+      document.getElementById('sr-bruta').className='rv '+cls;
+      document.getElementById('sr-bruta').textContent=pesos(bruta);
+      document.getElementById('sr-pct').className='rv '+cls;
+      document.getElementById('sr-pct').textContent=(pct>=0?'+':'')+fmtD(pct)+'%';
+      document.getElementById('sr-neta').className='rv '+(neta>=0?'pos':'neg');
+      document.getElementById('sr-neta').textContent=pesos(neta);
+      let verd='';
+      if(pct>=10)verd='<span class="badge b-green">Excelente (+10%)</span>';
+      else if(pct>=6)verd='<span class="badge b-teal">Muy bueno (+6%)</span>';
+      else if(pct>=3)verd='<span class="badge b-blue">Interesante (+3%)</span>';
+      else if(pct>=1)verd='<span class="badge b-amber">Marginal</span>';
+      else if(pct>=0)verd='<span class="badge b-purple">Neutro</span>';
+      else verd='<span class="badge b-red">Pérdida</span>';
+      document.getElementById('sr-verdict').innerHTML=verd;
+      document.getElementById('sim-reg-btn').style.display='block';
+    }
+  },
+
+  simToNueva(){
+    if(selStock)document.getElementById('n-ticker').value=selStock.t;
+    document.getElementById('n-compra').value=document.getElementById('sim-compra').value;
+    document.getElementById('n-venta').value=document.getElementById('sim-venta').value;
+    const cap=parseFloat(document.getElementById('sim-cap').value)||50000;
+    const c=parseFloat(document.getElementById('sim-compra').value)||1;
+    document.getElementById('n-cant').value=Math.floor(cap/c);
+    document.getElementById('n-broker').value=document.getElementById('sim-broker').value;
+    ST.tab('nueva');
+    ST.toast('Datos cargados desde el simulador');
+  },
+
+  guardarOp(){
+    const t=document.getElementById('n-ticker').value.trim().toUpperCase();
+    const c=parseFloat(document.getElementById('n-compra').value);
+    const v=parseFloat(document.getElementById('n-venta').value);
+    const q=parseFloat(document.getElementById('n-cant').value);
+    const bk=document.getElementById('n-broker').value;
+    const imp=parseFloat(document.getElementById('n-imp').value)||0;
+    const fecha=document.getElementById('n-fecha').value||new Date().toLocaleDateString('es-AR');
+    const notas=document.getElementById('n-notas').value;
+    if(!t||!c||!v||!q){ST.toast('Completá ticker, precios y cantidad');return;}
+    ops.unshift({t,c,v,q,bk,imp,fecha,notas,id:Date.now()});
+    localStorage.setItem('st_ops',JSON.stringify(ops));
+    ['n-ticker','n-compra','n-venta','n-cant','n-imp','n-fecha','n-notas'].forEach(id=>document.getElementById(id).value='');
+    ST.toast('Operación guardada');
+    ST.tab('historial');
+  },
+
+  renderHist(){
+    const tbody=document.getElementById('hist-body');
+    if(!ops.length){
+      tbody.innerHTML='<tr><td colspan="11" class="empty">Aún no hay operaciones registradas</td></tr>';
+      document.getElementById('sum-hist').innerHTML='';return;
+    }
+    let totB=0,totN=0,totC=0,wins=0;
+    tbody.innerHTML=ops.map(o=>{
+      const bruta=(o.v-o.c)*o.q;
+      const pct=(o.v/o.c-1)*100;
+      let com=0;
+      if(o.bk&&BROKERS[o.bk])com=(o.c+o.v)*o.q*BROKERS[o.bk].compra;
+      const neta=bruta-o.imp-com;
+      totB+=bruta;totN+=neta;totC+=o.c*o.q;if(bruta>0)wins++;
+      const bname=o.bk&&BROKERS[o.bk]?BROKERS[o.bk].name.split(' ')[0]:'—';
+      return`<tr>
+        <td style="color:var(--text2)">${o.fecha}</td>
+        <td><strong>${o.t}</strong></td>
+        <td style="color:var(--text2);font-size:11px">${bname}</td>
+        <td>${pesos(o.c)}</td>
+        <td>${pesos(o.v)}</td>
+        <td>${o.q}</td>
+        <td class="${bruta>=0?'pos':'neg'}">${pesos(bruta)}</td>
+        <td><span class="badge ${bruta>=0?'b-green':'b-red'}">${pct>=0?'+':''}${fmtD(pct)}%</span></td>
+        <td class="${neta>=0?'pos':'neg'}">${pesos(neta)}</td>
+        <td style="color:var(--text3);font-size:11px;white-space:normal">${o.notas||'—'}</td>
+        <td><button class="secondary danger" onclick="ST.borrarOp(${o.id})">x</button></td>
+      </tr>`;
+    }).join('');
+    const roi=totC>0?totN/totC*100:0;
+    const wr=ops.length>0?(wins/ops.length*100):0;
+    document.getElementById('sum-hist').innerHTML=`
+      <div class="sum-pill"><span>Operaciones</span><strong>${ops.length}</strong></div>
+      <div class="sum-pill"><span>Gan. bruta</span><strong class="${totB>=0?'pos':'neg'}">${pesos(totB)}</strong></div>
+      <div class="sum-pill"><span>Gan. neta</span><strong class="${totN>=0?'pos':'neg'}">${pesos(totN)}</strong></div>
+      <div class="sum-pill"><span>ROI total</span><strong class="${roi>=0?'pos':'neg'}">${fmtD(roi)}%</strong></div>
+      <div class="sum-pill"><span>Win rate</span><strong class="${wr>=50?'pos':'neg'}">${fmtD(wr,0)}%</strong></div>`;
+  },
+
+  borrarOp(id){
+    ops=ops.filter(o=>o.id!==id);
+    localStorage.setItem('st_ops',JSON.stringify(ops));
+    ST.renderHist();
+  },
+
+  exportCSV(){
+    if(!ops.length){ST.toast('No hay operaciones para exportar');return;}
+    const header='Fecha,Ticker,Broker,Compra,Venta,Cantidad,Ganancia Bruta,% Ganancia,Impuesto,Ganancia Neta,Notas\n';
+    const rows=ops.map(o=>{
+      const bruta=(o.v-o.c)*o.q;
+      const pct=(o.v/o.c-1)*100;
+      let com=0;
+      if(o.bk&&BROKERS[o.bk])com=(o.c+o.v)*o.q*BROKERS[o.bk].compra;
+      const neta=bruta-o.imp-com;
+      const bname=o.bk&&BROKERS[o.bk]?BROKERS[o.bk].name:'Sin broker';
+      return`${o.fecha},${o.t},${bname},${o.c},${o.v},${o.q},${bruta.toFixed(0)},${fmtD(pct)},${o.imp||0},${neta.toFixed(0)},"${o.notas||''}"`;
+    }).join('\n');
+    const blob=new Blob(['\uFEFF'+header+rows],{type:'text/csv;charset=utf-8'});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='swing_trading_historial.csv';
+    a.click();
+    ST.toast('CSV exportado');
+  },
+
+  guardarAlerta(){
+    const ticker=document.getElementById('a-ticker').value.trim().toUpperCase();
+    const actual=parseFloat(document.getElementById('a-actual').value);
+    const obj=parseFloat(document.getElementById('a-obj').value);
+    const tipo=document.getElementById('a-tipo').value;
+    const nota=document.getElementById('a-nota').value;
+    if(!ticker||!actual||!obj){ST.toast('Completá todos los campos obligatorios');return;}
+    alerts.push({ticker,actual,obj,tipo,nota,id:Date.now(),triggered:false});
+    localStorage.setItem('st_alerts',JSON.stringify(alerts));
+    ['a-ticker','a-actual','a-obj','a-nota'].forEach(id=>document.getElementById(id).value='');
+    ST.toast('Alerta guardada');
+    ST.renderAlertas();
+  },
+
+  borrarAlerta(id){
+    alerts=alerts.filter(a=>a.id!==id);
+    localStorage.setItem('st_alerts',JSON.stringify(alerts));
+    ST.renderAlertas();
+  },
+
+  renderAlertas(){
+    const list=document.getElementById('alertas-list');
+    if(!alerts.length){list.innerHTML='<div class="empty">No hay alertas configuradas</div>';document.getElementById('verif-inputs').innerHTML='';return;}
+    list.innerHTML=alerts.map(a=>`
+      <div class="alert-item${a.triggered?' alert-triggered':''}">
+        <div>
+          <div class="alert-ticker">${a.ticker} <span class="badge ${a.triggered?'b-teal':'b-blue'}">${a.triggered?'Alcanzado':'Activa'}</span></div>
+          <div class="alert-detail">${a.tipo==='sube'?'▲ sube a':'▼ baja a'} ${pesos(a.obj)} · ref: ${pesos(a.actual)}${a.nota?' · '+a.nota:''}</div>
+        </div>
+        <button class="secondary danger" onclick="ST.borrarAlerta(${a.id})">x</button>
+      </div>`).join('');
+    document.getElementById('verif-inputs').innerHTML=alerts.map(a=>`
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px">
+        <span style="font-weight:500;min-width:54px">${a.ticker}</span>
+        <input type="number" id="v-${a.id}" placeholder="Precio hoy" style="flex:1;padding:6px 9px;border:0.5px solid var(--border2);border-radius:var(--rs);font-size:13px;background:var(--surface);color:var(--text);outline:none">
+      </div>`).join('');
+  },
+
+  verificar(){
+    let n=0;
+    alerts.forEach(a=>{
+      const inp=document.getElementById('v-'+a.id);
+      if(!inp||!inp.value)return;
+      const p=parseFloat(inp.value);
+      if(a.tipo==='sube'&&p>=a.obj){a.triggered=true;n++;}
+      if(a.tipo==='baja'&&p<=a.obj){a.triggered=true;n++;}
+      a.actual=p;
+    });
+    localStorage.setItem('st_alerts',JSON.stringify(alerts));
+    ST.renderAlertas();
+    ST.toast(n>0?n+' alerta(s) alcanzada(s)!':'Ninguna alerta alcanzó el objetivo todavía');
+  },
+
+  toast(msg){
+    const el=document.getElementById('toast');
+    el.textContent=msg;el.classList.add('show');
+    setTimeout(()=>el.classList.remove('show'),2800);
+  }
+};
+
+ST.renderStocks();
+ST.renderBrokers();
+</script>
+</body>
+</html>
